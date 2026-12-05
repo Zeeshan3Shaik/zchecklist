@@ -21,7 +21,7 @@ export type Database = {
           completed_at: string | null
           created_at: string
           id: string
-          labels: Json
+          labels: NonNullable<Json>
           member_count: number
           name: string
           statuses: string
@@ -29,13 +29,14 @@ export type Database = {
           user_id: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           category: string
           checklist_date: string
           completed_at?: string | null
           created_at?: string
           id?: string
-          labels?: Json
+          labels?: NonNullable<Json>
           member_count: number
           name: string
           statuses: string
@@ -49,7 +50,7 @@ export type Database = {
           completed_at?: string | null
           created_at?: string
           id?: string
-          labels?: Json
+          labels?: NonNullable<Json>
           member_count?: number
           name?: string
           statuses?: string
@@ -66,6 +67,7 @@ export type Database = {
           sent_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           pending_email: string
@@ -84,16 +86,17 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          labels: Json
+          labels: NonNullable<Json>
           member_count: number
           name: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
-          labels?: Json
+          labels?: NonNullable<Json>
           member_count: number
           name: string
           updated_at?: string
@@ -102,7 +105,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          labels?: Json
+          labels?: NonNullable<Json>
           member_count?: number
           name?: string
           updated_at?: string
@@ -117,6 +120,7 @@ export type Database = {
           name: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
