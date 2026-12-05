@@ -11,3 +11,10 @@
 - [x] Add owner-scoped checklist frameworks with make/load and category/name creation flow.
 - [x] Add About and FAQs screens plus left navigation; Profile remains top-right.
 - [x] Recreate the uploaded home-screen visual reference without disturbing checklist behavior.
+
+# Groups and group analytics upgrade
+- [ ] Apply owner-scoped groups, membership history, calendar exceptions, checklist snapshots, indexes, and atomic save operations in Lovable Cloud.
+- [ ] Implement isolated group APIs, validation, and tested attendance/completion calculations.
+- [ ] Add group creation/editing, calendars, checklist creation and historical correction flows.
+- [ ] Add Group Analytics selection, attendance filters/student history, and named activity summaries while preserving Common Analytics.
+- [ ] Verify the authenticated save/edit/calendar/analytics workflows and existing checklist features.
