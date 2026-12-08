@@ -350,6 +350,10 @@ export type Database = {
         Args: { _email: string; _user_id: string }
         Returns: string
       }
+      create_group: {
+        Args: { p_members: Json; p_name: string }
+        Returns: string
+      }
       create_group_checklist: {
         Args: {
           p_category: string

@@ -29,6 +29,20 @@
       "when": 1796470129533,
       "tag": "0003_create_groups_and_attendance_records",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796753514978,
+      "tag": "0004_index_group_record_relationships",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796753580264,
+      "tag": "0005_add_group_creation_function",
+      "breakpoints": true
     }
   ]
 }
