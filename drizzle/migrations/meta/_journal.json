@@ -43,6 +43,13 @@
       "when": 1796753580264,
       "tag": "0005_add_group_creation_function",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796816684383,
+      "tag": "0006_save_group_checklists_atomically",
+      "breakpoints": true
     }
   ]
 }

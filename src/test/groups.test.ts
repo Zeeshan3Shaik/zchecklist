@@ -3,7 +3,9 @@ import {
   computeGroupAttendance,
   computeGroupCompletion,
   makeGroupRoster,
+  membersActiveOnDate,
   nextAvailableMemberNumber,
+  resolveAttendanceRange,
   type GroupAttendanceRecord,
   type GroupCalendarOverride,
   type GroupMemberRecord,
@@ -34,27 +36,47 @@ describe("group roster rules", () => {
     expect(nextAvailableMemberNumber([{ member_number: 1 }, { member_number: 3 }])).toBe(2);
     expect(nextAvailableMemberNumber(Array.from({ length: 100 }, (_, i) => ({ member_number: i + 1 })))).toBeNull();
   });
+
+  it("includes a member only from their join date until the day before their removal date", () => {
+    expect(membersActiveOnDate([
+      { id: "late", member_number: 4, label: "New member", active_from: "2026-06-03", active_to: "2026-06-05" },
+    ], "2026-06-02")).toEqual([]);
+    expect(membersActiveOnDate([
+      { id: "late", member_number: 4, label: "New member", active_from: "2026-06-03", active_to: "2026-06-05" },
+    ], "2026-06-04")).toEqual([{ member_id: "late", member_number: 4, label: "New member" }]);
+    expect(membersActiveOnDate([
+      { id: "late", member_number: 4, label: "New member", active_from: "2026-06-03", active_to: "2026-06-05" },
+    ], "2026-06-05")).toEqual([]);
+  });
 });
 
 describe("group attendance rules", () => {
-  it("uses the requested present divided by recorded working days formula and excludes pending days", () => {
+  it("returns 75 percent for 15 present, 3 absent, 2 not done, and 4 pending days", () => {
+    const workingDates = Array.from({ length: 30 }, (_, index) => `2026-06-${String(index + 1).padStart(2, "0")}`)
+      .filter((date) => new Date(`${date}T00:00:00.000Z`).getUTCDay() !== 0 && date !== "2026-06-29" && date !== "2026-06-30");
+    const statuses = [...Array.from({ length: 15 }, () => "d" as const), ...Array.from({ length: 3 }, () => "a" as const), ...Array.from({ length: 2 }, () => "n" as const)];
+    const records = workingDates.slice(0, 20).map((date, index) => ({
+      checklist_date: date,
+      members: [{ group_member_id: "rahul", member_number: 1, member_label: "Rahul", status: statuses[index] ?? "u" as const }],
+    }));
     const attendance = computeGroupAttendance(
       [{ id: "rahul", member_number: 1, label: "Rahul", active_from: "2026-06-01", active_to: "2026-06-30" }],
+      records,
       [
-        { checklist_date: "2026-06-01", members: [{ group_member_id: "rahul", member_number: 1, member_label: "Rahul", status: "d" }] },
-        { checklist_date: "2026-06-02", members: [{ group_member_id: "rahul", member_number: 1, member_label: "Rahul", status: "a" }] },
-        { checklist_date: "2026-06-03", members: [{ group_member_id: "rahul", member_number: 1, member_label: "Rahul", status: "n" }] },
-        { checklist_date: "2026-06-04", members: [{ group_member_id: "rahul", member_number: 1, member_label: "Rahul", status: "d" }] },
+        { calendar_date: "2026-06-29", is_holiday: true, sunday_override: false },
+        { calendar_date: "2026-06-30", is_holiday: true, sunday_override: false },
       ],
-      [],
       "custom",
-      "2026-06-05",
+      "2026-06-30",
       "2026-06-01",
-      "2026-06-05",
+      "2026-06-30",
     );
-    expect(attendance.students[0]?.attendance).toBe(66.66666666666666);
-    expect(attendance.students[0]?.pending).toBe(1);
-    expect(attendance.students[0]?.recordedWorkingDays).toBe(3);
+    expect(attendance.students[0]?.attendance).toBe(75);
+    expect(attendance.students[0]?.present).toBe(15);
+    expect(attendance.students[0]?.absent).toBe(3);
+    expect(attendance.students[0]?.notDone).toBe(2);
+    expect(attendance.students[0]?.pending).toBe(4);
+    expect(attendance.students[0]?.recordedWorkingDays).toBe(20);
   });
 
   it("excludes default Sundays, honors a manually unmarked Sunday, and excludes marked holidays", () => {
@@ -90,6 +112,11 @@ describe("group attendance rules", () => {
       "2026-06-06",
     );
     expect(attendance.students[0]?.days.map((day) => day.date)).toEqual(["2026-06-03", "2026-06-04"]);
+  });
+
+  it("uses clamped one- and three-month date ranges ending today", () => {
+    expect(resolveAttendanceRange("lastMonth", "2026-03-31")).toEqual({ start: "2026-02-28", end: "2026-03-31" });
+    expect(resolveAttendanceRange("lastThreeMonths", "2026-03-31")).toEqual({ start: "2025-12-31", end: "2026-03-31" });
   });
 
   it("averages eligible students equally and marks students without recorded days as N/A", () => {

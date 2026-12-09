@@ -375,6 +375,16 @@ export type Database = {
         Args: { p_checklist_id: string; p_members: Json; p_version: number }
         Returns: number
       }
+      save_new_group_checklist: {
+        Args: {
+          p_category: string
+          p_checklist_date: string
+          p_group_id: string
+          p_members: Json
+          p_name: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

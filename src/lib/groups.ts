@@ -98,6 +98,13 @@ export function makeGroupRoster(count: number, labels: Record<string, string> = 
   });
 }
 
+export function membersActiveOnDate(members: GroupMemberRecord[], date: string): GroupMemberDraft[] {
+  return members
+    .filter((member) => member.active_from <= date && (member.active_to === null || date < member.active_to))
+    .sort((a, b) => a.member_number - b.member_number)
+    .map((member) => ({ member_id: member.id, member_number: member.member_number, label: member.label }));
+}
+
 export function isValidGroupDate(value: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return false;
